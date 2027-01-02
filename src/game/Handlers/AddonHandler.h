@@ -25,6 +25,7 @@
 #include "Common.h"
 #include "Packets/AuthPackets.h"
 #include "Policies/Singleton.h"
+#include <memory>
 
 class AddonHandler
 {
