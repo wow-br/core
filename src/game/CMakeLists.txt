@@ -16,36 +16,7 @@
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 set (game_SRCS
-    AccountMgr.cpp
-    AuraRemovalMgr.cpp
-    AutoBroadCastMgr.cpp
-    Camera.cpp
-    Conditions.cpp
-    CreatureGroups.cpp
-    GameEventMgr.cpp
-    GuardMgr.cpp
-    GMTicketMgr.cpp
-    GossipDef.cpp
-    HardcodedEvents.cpp
-    HonorMgr.cpp
-    InstanceStatistics.cpp
-    ItemEnchantmentMgr.cpp
-    LootMgr.cpp
-    ObjectAccessor.cpp
-    ObjectGridLoader.cpp
-    ObjectGuid.cpp
-    ObjectMgr.cpp
-    ObjectPosSelector.cpp
-    PlayerDump.cpp
-    QuestDef.cpp
-    ReputationMgr.cpp
-    ScriptMgr.cpp
-    SniffFile.cpp
-    SocialMgr.cpp
-    StatSystem.cpp
-    UnitAuraProcHandler.cpp
-    Weather.cpp
-    World.cpp
+    Accounts/AccountMgr.cpp
     AI/BasicAI.cpp
     AI/CreatureAI.cpp
     AI/CreatureAIRegistry.cpp
@@ -66,6 +37,15 @@ set (game_SRCS
     AI/ScriptedPetAI.cpp
     AI/TotemAI.cpp
     Anticheat/Anticheat.cpp
+    Anticheat/Antispam/Antispam.cpp
+    Anticheat/MovementAnticheat/MovementAnticheat.cpp
+    Anticheat/WardenAnticheat/Warden.cpp
+    Anticheat/WardenAnticheat/WardenMac.cpp
+    Anticheat/WardenAnticheat/WardenModule.cpp
+    Anticheat/WardenAnticheat/WardenModuleMgr.cpp
+    Anticheat/WardenAnticheat/WardenScan.cpp
+    Anticheat/WardenAnticheat/WardenScanMgr.cpp
+    Anticheat/WardenAnticheat/WardenWin.cpp
     AuctionHouse/AuctionHouseBotMgr.cpp
     AuctionHouse/AuctionHouseMgr.cpp
     Battlegrounds/BattleGround.cpp
@@ -73,11 +53,12 @@ set (game_SRCS
     Battlegrounds/BattleGroundAV.cpp
     Battlegrounds/BattleGroundMgr.cpp
     Battlegrounds/BattleGroundWS.cpp
+    Chat/AbstractPlayer.cpp
+    Chat/AsyncCommandHandlers.cpp
+    Chat/AutoBroadCastMgr.cpp
     Chat/Channel.cpp
     Chat/ChannelMgr.cpp
     Chat/Chat.cpp
-    Chat/AsyncCommandHandlers.cpp
-    Chat/AbstractPlayer.cpp
     Chat/MasterPlayer.cpp
     Chat/MasterPlayerChat.cpp
     Commands/AccountCommands.cpp
@@ -91,10 +72,15 @@ set (game_SRCS
     Commands/TeleportCommands.cpp
     Commands/TicketCommands.cpp
     Commands/UnitCommands.cpp
+    Creatures/CreatureGroups.cpp
+    Creatures/GuardMgr.cpp
     Database/CharacterDatabaseCache.cpp
     Database/CharacterDatabaseCleaner.cpp
     Database/DBCStores.cpp
     Database/SQLStorages.cpp
+    GameEvents/GameEventMgr.cpp
+    GameEvents/HardcodedEvents.cpp
+    GMTickets/GMTicketMgr.cpp
     Group/CreatureLinkingMgr.cpp
     Group/Group.cpp
     Group/GroupReference.cpp
@@ -126,21 +112,26 @@ set (game_SRCS
     Handlers/SpellHandler.cpp
     Handlers/TaxiHandler.cpp
     Handlers/TradeHandler.cpp
+    Items/ItemEnchantmentMgr.cpp
+    Items/LootMgr.cpp
     LFG/LFGHandler.cpp
     LFG/LFGMgr.cpp
     LFG/LFGQueue.cpp
     Mail/Mail.cpp
     Mail/MassMailMgr.cpp
+    Maps/Camera.cpp
     Maps/GridMap.cpp
     Maps/GridNotifiers.cpp
     Maps/GridSearchers.cpp
     Maps/GridStates.cpp
     Maps/InstanceData.cpp
+    Maps/InstanceStatistics.cpp
     Maps/Map.cpp
     Maps/MapManager.cpp
     Maps/MapPersistentStateMgr.cpp
     Maps/MapReference.cpp
     Maps/MoveMap.cpp
+    Maps/ObjectGridLoader.cpp
     Maps/PathFinder.cpp
     Maps/ScriptCommands.cpp
     Maps/ZoneScript.cpp
@@ -174,10 +165,15 @@ set (game_SRCS
     Objects/Item.cpp
     Objects/MirrorTimer.cpp
     Objects/Object.cpp
+    Objects/ObjectAccessor.cpp
+    Objects/ObjectGuid.cpp
+    Objects/ObjectMgr.cpp
+    Objects/ObjectPosSelector.cpp
     Objects/Pet.cpp
     Objects/Player.cpp
     Objects/PlayerTaxi.cpp
     Objects/SpellCaster.cpp
+    Objects/StatSystem.cpp
     Objects/TemporarySummon.cpp
     Objects/Totem.cpp
     Objects/TradeData.cpp
@@ -190,16 +186,27 @@ set (game_SRCS
     PacketBroadcast/ChatCommands.cpp
     PacketBroadcast/MovementBroadcaster.cpp
     PacketBroadcast/PlayerBroadcaster.cpp
-    PlayerBots/PartyBotAI.cpp
-    PlayerBots/CombatBotBaseAI.cpp
     PlayerBots/BattleBotAI.cpp
     PlayerBots/BattleBotWaypoints.cpp
+    PlayerBots/CombatBotBaseAI.cpp
+    PlayerBots/PartyBotAI.cpp
     PlayerBots/PlayerBotAI.cpp
     PlayerBots/PlayerBotMgr.cpp
-    Server/Protocol/Opcodes.cpp
-    Server/Packets/BattlegroundPackets.cpp
+    Players/HonorMgr.cpp
+    Players/PlayerDump.cpp
+    Players/ReputationMgr.cpp
+    Players/SocialMgr.cpp
+    Quests/GossipDef.cpp
+    Quests/QuestDef.cpp
+    Scripting/Conditions.cpp
+    Scripting/ScriptMgr.cpp
+    Server/SniffFile.cpp
+    Server/WorldSession.cpp
+    Server/WorldSocket.cpp
+    Server/WorldSocketMgr.cpp
     Server/Packets/AuctionHousePackets.cpp
     Server/Packets/AuthPackets.cpp
+    Server/Packets/BattlegroundPackets.cpp
     Server/Packets/ChannelPackets.cpp
     Server/Packets/CharacterPackets.cpp
     Server/Packets/ChatPackets.cpp
@@ -216,8 +223,8 @@ set (game_SRCS
     Server/Packets/MovementPackets.cpp
     Server/Packets/NpcPackets.cpp
     Server/Packets/ObjectUpdatePackets.cpp
-    Server/Packets/PetPackets.cpp
     Server/Packets/PetitionPackets.cpp
+    Server/Packets/PetPackets.cpp
     Server/Packets/QueryPackets.cpp
     Server/Packets/QuestPackets.cpp
     Server/Packets/SkillPackets.cpp
@@ -226,9 +233,8 @@ set (game_SRCS
     Server/Packets/TaxiPackets.cpp
     Server/Packets/TradePackets.cpp
     Server/Packets/WardenPackets.cpp
-    Server/WorldSession.cpp
-    Server/WorldSocket.cpp
-    Server/WorldSocketMgr.cpp
+    Server/Protocol/Opcodes.cpp
+    Spells/AuraRemovalMgr.cpp
     Spells/Spell.cpp
     Spells/SpellAuras.cpp
     Spells/SpellCastTargetsInfo.cpp
@@ -237,6 +243,7 @@ set (game_SRCS
     Spells/SpellMgr.cpp
     Spells/SpellModifier.cpp
     Spells/SpellModMgr.cpp
+    Spells/UnitAuraProcHandler.cpp
     Threat/HostileRefManager.cpp
     Threat/ThreatManager.cpp
     Transports/Transport.cpp
@@ -250,45 +257,10 @@ set (game_SRCS
     vmap/VMapFactory.cpp
     vmap/VMapManager2.cpp
     vmap/WorldModel.cpp
-    AccountData.h
-    AccountMgr.h
-    AuraRemovalMgr.h
-    AutoBroadCastMgr.h
-    Camera.h
-    ClientDefines.h
-    Conditions.h
-    CreatureGroups.h
-    Formulas.h
-    GameEventMgr.h
-    Geometry.h
-    GuardMgr.h
-    GMTicketMgr.h
-    GossipDef.h
-    HardcodedEvents.h
-    HonorMgr.h
-    InstanceStatistics.h
-    ItemEnchantmentMgr.h
-    Language.h
-    LootMgr.h
-    LoveIsInTheAir.h
-    ObjectAccessor.h
-    ObjectGridLoader.h
-    ObjectGuid.h
-    ObjectMgr.h
-    ObjectPosSelector.h
-    PacketProcessing.h
-    PlayerDump.h
-    QuestDef.h
-    ReputationMgr.h
-    ScriptedGossip.h
-    ScriptMgr.h
-    SharedDefines.h
-    SniffFile.h
-    SocialMgr.h
-    UnitEvents.h
-    Weather.h
-    World.h
-    WorldStates.h
+    World/Weather.cpp
+    World/World.cpp
+    Accounts/AccountData.h
+    Accounts/AccountMgr.h
     AI/BasicAI.h
     AI/CreatureAI.h
     AI/CreatureAIImpl.h
@@ -312,40 +284,39 @@ set (game_SRCS
     AI/ScriptedPetAI.h
     AI/TotemAI.h
     Anticheat/Anticheat.h
-    Anticheat/Antispam/Antispam.cpp
     Anticheat/Antispam/Antispam.h
-    Anticheat/MovementAnticheat/MovementAnticheat.cpp
     Anticheat/MovementAnticheat/MovementAnticheat.h
-    Anticheat/WardenAnticheat/Warden.cpp
     Anticheat/WardenAnticheat/Warden.hpp
     Anticheat/WardenAnticheat/WardenKeyGenerator.h
-    Anticheat/WardenAnticheat/WardenMac.cpp
     Anticheat/WardenAnticheat/WardenMac.hpp
-    Anticheat/WardenAnticheat/WardenModule.cpp
     Anticheat/WardenAnticheat/WardenModule.hpp
-    Anticheat/WardenAnticheat/WardenModuleMgr.cpp
     Anticheat/WardenAnticheat/WardenModuleMgr.hpp
-    Anticheat/WardenAnticheat/WardenScan.cpp
     Anticheat/WardenAnticheat/WardenScan.hpp
-    Anticheat/WardenAnticheat/WardenScanMgr.cpp
     Anticheat/WardenAnticheat/WardenScanMgr.hpp
-    Anticheat/WardenAnticheat/WardenWin.cpp
     Anticheat/WardenAnticheat/WardenWin.hpp
     AuctionHouse/AuctionHouseBotMgr.h
     AuctionHouse/AuctionHouseMgr.h
     Battlegrounds/BattleGround.h
     Battlegrounds/BattleGroundAB.h
     Battlegrounds/BattleGroundAV.h
-    Battlegrounds/BattleGroundMgr.h
     Battlegrounds/BattleGroundDefines.h
+    Battlegrounds/BattleGroundMgr.h
     Battlegrounds/BattleGroundWS.h
+    Chat/AbstractPlayer.h
+    Chat/AsyncCommandHandlers.h
+    Chat/AutoBroadCastMgr.h
     Chat/Channel.h
     Chat/ChannelMgr.h
     Chat/Chat.h
-    Chat/AsyncCommandHandlers.h
-    Chat/AbstractPlayer.h
     Chat/MasterPlayer.h
     Chat/MonsterChatBuilder.h
+    Common/ClientDefines.h
+    Common/Formulas.h
+    Common/Geometry.h
+    Common/Language.h
+    Common/SharedDefines.h
+    Creatures/CreatureGroups.h
+    Creatures/GuardMgr.h
     Database/CharacterDatabaseCache.h
     Database/CharacterDatabaseCleaner.h
     Database/DBCEnums.h
@@ -353,6 +324,10 @@ set (game_SRCS
     Database/DBCStores.h
     Database/DBCStructure.h
     Database/SQLStorages.h
+    GameEvents/GameEventMgr.h
+    GameEvents/HardcodedEvents.h
+    GameEvents/LoveIsInTheAir.h
+    GMTickets/GMTicketMgr.h
     Group/CreatureLinkingMgr.h
     Group/Group.h
     Group/GroupReference.h
@@ -361,11 +336,14 @@ set (game_SRCS
     Guild/GuildMgr.h
     Handlers/AddonHandler.h
     Handlers/NPCHandler.h
+    Items/ItemEnchantmentMgr.h
+    Items/LootMgr.h
     LFG/LFGDefines.h
     LFG/LFGMgr.h
     LFG/LFGQueue.h
     Mail/Mail.h
     Mail/MassMailMgr.h
+    Maps/Camera.h
     Maps/Cell.h
     Maps/CellImpl.h
     Maps/GridDefines.h
@@ -376,6 +354,7 @@ set (game_SRCS
     Maps/GridSearchers.h
     Maps/GridStates.h
     Maps/InstanceData.h
+    Maps/InstanceStatistics.h
     Maps/Map.h
     Maps/MapManager.h
     Maps/MapPersistentStateMgr.h
@@ -383,6 +362,7 @@ set (game_SRCS
     Maps/MapRefManager.h
     Maps/MoveMap.h
     Maps/MoveMapSharedDefines.h
+    Maps/ObjectGridLoader.h
     Maps/Path.h
     Maps/PathFinder.h
     Maps/ScriptCommands.h
@@ -428,7 +408,11 @@ set (game_SRCS
     Objects/MirrorTimer.h
     Objects/MovementInfo.h
     Objects/Object.h
+    Objects/ObjectAccessor.h
     Objects/ObjectDefines.h
+    Objects/ObjectGuid.h
+    Objects/ObjectMgr.h
+    Objects/ObjectPosSelector.h
     Objects/Pet.h
     Objects/Player.h
     Objects/PlayerTaxi.h
@@ -446,18 +430,31 @@ set (game_SRCS
     OutdoorPvP/OutdoorPvPSI.h
     PacketBroadcast/MovementBroadcaster.h
     PacketBroadcast/PlayerBroadcaster.h
-    PlayerBots/CombatBotBaseAI.h
-    PlayerBots/PartyBotAI.h
     PlayerBots/BattleBotAI.h
     PlayerBots/BattleBotWaypoints.h
+    PlayerBots/CombatBotBaseAI.h
+    PlayerBots/PartyBotAI.h
     PlayerBots/PlayerBotAI.h
     PlayerBots/PlayerBotMgr.h
-    Server/Protocol/Opcodes.h
-    Server/Protocol/Opcodes_active.h
+    Players/HonorMgr.h
+    Players/PlayerDump.h
+    Players/ReputationMgr.h
+    Players/SocialMgr.h
+    Quests/GossipDef.h
+    Quests/QuestDef.h
+    Scripting/Conditions.h
+    Scripting/ScriptedGossip.h
+    Scripting/ScriptMgr.h
     Server/Packet.h
-    Server/Packets/BattlegroundPackets.h
+    Server/PacketProcessing.h
+    Server/SniffFile.h
+    Server/WorldPacket.h
+    Server/WorldSession.h
+    Server/WorldSocket.h
+    Server/WorldSocketMgr.h
     Server/Packets/AuctionHousePackets.h
     Server/Packets/AuthPackets.h
+    Server/Packets/BattlegroundPackets.h
     Server/Packets/ChannelPackets.h
     Server/Packets/CharacterPackets.h
     Server/Packets/ChatPackets.h
@@ -474,8 +471,8 @@ set (game_SRCS
     Server/Packets/MovementPackets.h
     Server/Packets/NpcPackets.h
     Server/Packets/ObjectUpdatePackets.h
-    Server/Packets/PetPackets.h
     Server/Packets/PetitionPackets.h
+    Server/Packets/PetPackets.h
     Server/Packets/QueryPackets.h
     Server/Packets/QuestPackets.h
     Server/Packets/SkillPackets.h
@@ -484,10 +481,9 @@ set (game_SRCS
     Server/Packets/TaxiPackets.h
     Server/Packets/TradePackets.h
     Server/Packets/WardenPackets.h
-    Server/WorldPacket.h
-    Server/WorldSession.h
-    Server/WorldSocket.h
-    Server/WorldSocketMgr.h
+    Server/Protocol/Opcodes.h
+    Server/Protocol/Opcodes_active.h
+    Spells/AuraRemovalMgr.h
     Spells/Spell.h
     Spells/SpellAuraDefines.h
     Spells/SpellAuras.h
@@ -500,6 +496,7 @@ set (game_SRCS
     Spells/SpellModMgr.h
     Threat/HostileRefManager.h
     Threat/ThreatManager.h
+    Threat/UnitEvents.h
     Transports/Transport.h
     Transports/TransportMgr.h
     vmap/BIH.h
@@ -516,7 +513,9 @@ set (game_SRCS
     vmap/VMapManager2.h
     vmap/VMapTools.h
     vmap/WorldModel.h
-
+    World/Weather.h
+    World/World.h
+    World/WorldStates.h
 )
 
 if((${CMAKE_VERSION} VERSION_LESS "3.16") OR USE_PCH_OLD)
@@ -549,16 +548,22 @@ endif()
 
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/Accounts
   ${CMAKE_CURRENT_SOURCE_DIR}/AI
   ${CMAKE_CURRENT_SOURCE_DIR}/Anticheat
   ${CMAKE_CURRENT_SOURCE_DIR}/AuctionHouse
   ${CMAKE_CURRENT_SOURCE_DIR}/Battlegrounds
   ${CMAKE_CURRENT_SOURCE_DIR}/Chat
   ${CMAKE_CURRENT_SOURCE_DIR}/Commands
+  ${CMAKE_CURRENT_SOURCE_DIR}/Common
+  ${CMAKE_CURRENT_SOURCE_DIR}/Creatures
   ${CMAKE_CURRENT_SOURCE_DIR}/Database
+  ${CMAKE_CURRENT_SOURCE_DIR}/GameEvents
+  ${CMAKE_CURRENT_SOURCE_DIR}/GMTickets
   ${CMAKE_CURRENT_SOURCE_DIR}/Group
   ${CMAKE_CURRENT_SOURCE_DIR}/Guild
   ${CMAKE_CURRENT_SOURCE_DIR}/Handlers
+  ${CMAKE_CURRENT_SOURCE_DIR}/Items
   ${CMAKE_CURRENT_SOURCE_DIR}/LFG
   ${CMAKE_CURRENT_SOURCE_DIR}/Mail
   ${CMAKE_CURRENT_SOURCE_DIR}/Maps
@@ -569,12 +574,16 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/OutdoorPvP
   ${CMAKE_CURRENT_SOURCE_DIR}/PacketBroadcast
   ${CMAKE_CURRENT_SOURCE_DIR}/PlayerBots
+  ${CMAKE_CURRENT_SOURCE_DIR}/Players
+  ${CMAKE_CURRENT_SOURCE_DIR}/Quests
+  ${CMAKE_CURRENT_SOURCE_DIR}/Scripting
   ${CMAKE_CURRENT_SOURCE_DIR}/Server
   ${CMAKE_CURRENT_SOURCE_DIR}/Server/Protocol
   ${CMAKE_CURRENT_SOURCE_DIR}/Spells
   ${CMAKE_CURRENT_SOURCE_DIR}/Threat
   ${CMAKE_CURRENT_SOURCE_DIR}/Transports
   ${CMAKE_CURRENT_SOURCE_DIR}/vmap
+  ${CMAKE_CURRENT_SOURCE_DIR}/World
   ${CMAKE_SOURCE_DIR}/src/scripts
   ${CMAKE_SOURCE_DIR}/src/scripts/PrecompiledHeaders
   ${CMAKE_SOURCE_DIR}/dep/recastnavigation/Detour
@@ -595,34 +604,40 @@ if(WIN32)
   )
 endif()
 
-source_group("Object"
-  REGULAR_EXPRESSION .*
+# Visual Studio folders: every file is shown in a folder named like its directory,
+# with a few exceptions below.
+foreach(SRC ${game_SRCS})
+  if(NOT IS_ABSOLUTE ${SRC})
+    get_filename_component(PTH ${SRC} PATH)
+    if(SRC MATCHES "^Maps/(Camera|Cell|Grid(Defines|Notifiers|Searchers|States)|ObjectGridLoader)")
+      set(PTH "Maps/Grid")
+    elseif(SRC MATCHES "^Maps/(InstanceData|InstanceStatistics|MapPersistentStateMgr)")
+      set(PTH "Maps/Instances")
+    elseif(SRC MATCHES "^Maps/(MoveMap|Path)")
+      set(PTH "Maps/Pathfinding")
+    elseif(SRC MATCHES "^Maps/ScriptCommands")
+      set(PTH "Scripting")
+    elseif(SRC MATCHES "^Group/CreatureLinkingMgr")
+      set(PTH "Creatures")
+    endif()
+    if(PTH)
+      if(NOT XCODE) # FIXME: Xcode Generator has bug with nested dirs
+        string(REPLACE "/" "\\\\" PTH ${PTH})
+      endif()
+      source_group(${PTH} FILES ${SRC})
+    endif()
+  endif()
+endforeach(SRC)
+
+source_group("Scripting" FILES
+  ${CMAKE_SOURCE_DIR}/src/scripts/ScriptLoader.cpp
+  ${CMAKE_SOURCE_DIR}/src/scripts/ScriptLoader.h
+  ${CMAKE_SOURCE_DIR}/src/scripts/ScriptLoader_noscripts.cpp
 )
 
-source_group("World/Handlers"
-  REGULAR_EXPRESSION Mgr|Handler|Manager|Cell|Channel|Chat|Gossip|Grid|Instance|Map|Path|Pool|Script|Skill|Transports|Update|Weather|World
-)
-
-source_group("Motion generators"
-  REGULAR_EXPRESSION MoveMap|MoveMapSharedDefines|Movement|Holder|Motion|Traveller
-)
-
-source_group("Server"
-  REGULAR_EXPRESSION Socket|Session|Opcodes|DBC
-  FILES
-    SharedDefines.h
-)
-
-source_group("Tool"
-  REGULAR_EXPRESSION DatabaseCleaner|Language|PlayerDump
-)
-
-source_group("References"
-  REGULAR_EXPRESSION Reference|RefManager|ThreatManager
-)
-
-source_group("Anticheat"
-  REGULAR_EXPRESSION Anticheat
+source_group("Precompiled Header" FILES
+  pchdef.cpp
+  pchdef.h
 )
 
 add_library(game STATIC
@@ -662,14 +677,14 @@ else()
       ../shared/Common.h
       Maps/MapManager.h
       ../shared/Log.h
-      ObjectAccessor.h
-      ObjectGuid.h
+      Objects/ObjectAccessor.h
+      Objects/ObjectGuid.h
       Database/SQLStorages.h
       Server/Protocol/Opcodes.h
-      SharedDefines.h
+      Common/SharedDefines.h
       Guild/GuildMgr.h
-      ObjectMgr.h
-      ScriptMgr.h
+      Objects/ObjectMgr.h
+      Scripting/ScriptMgr.h
       )
   endif()
 endif()
