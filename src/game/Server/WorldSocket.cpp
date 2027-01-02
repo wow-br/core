@@ -170,15 +170,24 @@ WorldSocket::HandlerResult WorldSocket::_HandleCompleteReceivedPacket(std::uniqu
         switch (opcode)
         {
             case CMSG_PING:
-                return _HandlePing(*packet);
+            {
+                WorldPackets::Auth::Ping pingPacket;
+                pingPacket.ReadFromWorldPacket(*packet);
+                return _HandlePing(pingPacket);
+            }
             case CMSG_AUTH_SESSION:
+            {
                 if (m_Session != nullptr)
                 {
                     sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::ProcessIncoming: Player send CMSG_AUTH_SESSION again");
                     return HandlerResult::Fail;
                 }
-                return _HandleAuthSession(*packet);
+                WorldPackets::Auth::AuthSession authPacket;
+                authPacket.ReadFromWorldPacket(*packet);
+                return _HandleAuthSession(authPacket);
+            }
             default:
+            {
                 if (m_Session == nullptr)
                 {
                     sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::ProcessIncoming: Client not authed opcode = %u", uint32(opcode));
@@ -187,6 +196,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleCompleteReceivedPacket(std::uniqu
 
                 m_Session->QueueBinaryPacket(std::move(packet));
                 return HandlerResult::Okay;
+            }
         }
     }
     catch (ByteBufferException&)
@@ -230,36 +240,23 @@ static std::set<std::string> GetServerAddresses()
     return addresses;
 }
 
-WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPacket)
+WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPackets::Auth::AuthSession const& packet)
 {
-    Crypto::Hash::SHA1::Digest digest;
-    uint32 clientSeed;
-    uint32 serverId;
-    uint32 clientBuild;
     uint32 accountId;
     AccountTypes security;
     LocaleConstant locale;
-    std::string account, os, platform;
+    std::string os, platform;
     BigNumber K;
-    WorldPacket addonPacket;
     static std::set<std::string> const serverAddressList = GetServerAddresses();
 
-    // Read the content of the packet
-    recvPacket >> clientBuild;
-    recvPacket >> serverId;
-    recvPacket >> account;
-
-    recvPacket >> clientSeed;
-    recvPacket.read(digest.data(), digest.size());
-
     sLog.Out(LOG_BASIC, LOG_LVL_DEBUG, "WorldSocket::HandleAuthSession: client %u, serverId %u, account %s, clientseed %u",
-              clientBuild,
-              serverId,
-              account.c_str(),
-              clientSeed);
+              packet.clientBuild,
+              packet.serverId,
+              packet.account.c_str(),
+              packet.clientSeed);
 
     // Check the version of client trying to connect
-    if (!IsAcceptableClientBuild(clientBuild))
+    if (!IsAcceptableClientBuild(packet.clientBuild))
     {
         auto response = std::make_unique<WorldPackets::Auth::AuthResponse>();
         response->result = AUTH_VERSION_MISMATCH;
@@ -270,7 +267,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     }
 
     // Get the account information from the realmd database
-    std::string safe_account = account; // Duplicate, else will screw the SHA hash verification below
+    std::string safe_account = packet.account; // Duplicate, else will screw the SHA hash verification below
     LoginDatabase.escape_string(safe_account);
     // No SQL injection, username escaped.
     auto accountQueryResult =
@@ -335,7 +332,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
         response->result = AUTH_FAILED;
         SendPacket(std::move(response));
 
-        sLog.Out(LOG_BASIC, LOG_LVL_BASIC, "WorldSocket::HandleAuthSession: Sent Auth Response (invalid session key for account %s).", account.c_str());
+        sLog.Out(LOG_BASIC, LOG_LVL_BASIC, "WorldSocket::HandleAuthSession: Sent Auth Response (invalid session key for account %s).", packet.account.c_str());
         return HandlerResult::Fail;
     }
 
@@ -379,14 +376,14 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     uint32 t = 0;
     uint32 seed = m_authSeed;
 
-    sha.UpdateData(account);
+    sha.UpdateData(packet.account);
     sha.UpdateData((uint8 *) &t, 4);
-    sha.UpdateData((uint8 *) &clientSeed, 4);
+    sha.UpdateData((uint8 const*) &packet.clientSeed, 4);
     sha.UpdateData((uint8 *) &seed, 4);
     sha.UpdateData(K.AsByteArray(40));                  // the client hashes the 40 bytes of K
     auto expectedDigest = sha.GetDigest();
 
-    if (digest != expectedDigest)
+    if (packet.digest != expectedDigest)
     {
         auto response = std::make_unique<WorldPackets::Auth::AuthResponse>();
         response->result = AUTH_FAILED;
@@ -399,7 +396,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     std::string address = GetRemoteIpString();
 
     sLog.Out(LOG_BASIC, LOG_LVL_DEBUG, "WorldSocket::HandleAuthSession: Client '%s' authenticated successfully from %s.",
-              account.c_str(),
+              packet.account.c_str(),
               address.c_str());
 
     // Update the last_ip in the database
@@ -407,7 +404,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     static SqlStatementID updAccount;
 
     SqlStatement stmt = LoginDatabase.CreateStatement(updAccount, "UPDATE `account` SET `last_ip` = ? WHERE `username` = ?");
-    stmt.PExecute(address.c_str(), account.c_str());
+    stmt.PExecute(address.c_str(), packet.account.c_str());
 
     ClientOSType clientOs;
     if (os == "Win")
@@ -416,7 +413,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
         clientOs = CLIENT_OS_MAC;
     else
     {
-        sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::HandleAuthSession: Unrecognized OS '%s' for account '%s' from %s", os.c_str(), account.c_str(), address.c_str());
+        sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::HandleAuthSession: Unrecognized OS '%s' for account '%s' from %s", os.c_str(), packet.account.c_str(), address.c_str());
         return HandlerResult::Fail;
     }
 
@@ -427,7 +424,7 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
         clientPlatform = CLIENT_PLATFORM_PPC;
     else
     {
-        sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::HandleAuthSession: Unrecognized Platform '%s' for account '%s' from %s", platform.c_str(), account.c_str(), address.c_str());
+        sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::HandleAuthSession: Unrecognized Platform '%s' for account '%s' from %s", platform.c_str(), packet.account.c_str(), address.c_str());
         return HandlerResult::Fail;
     }
 
@@ -444,8 +441,8 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     m_Crypt.SetKey(K.AsByteArray(40));
     m_Crypt.Init();
 
-    m_Session->SetUsername(account);
-    m_Session->SetGameBuild(clientBuild);
+    m_Session->SetUsername(packet.account);
+    m_Session->SetGameBuild(packet.clientBuild);
     m_Session->SetAccountFlags(accFlags);
     m_Session->SetOS(clientOs);
     m_Session->SetPlatform(clientPlatform);
@@ -453,30 +450,23 @@ WorldSocket::HandlerResult WorldSocket::_HandleAuthSession(WorldPacket& recvPack
     m_Session->SetSessionKey(K);
     m_Session->LoadGlobalAccountData();
     m_Session->LoadTutorialsData();
-    sAccountMgr.UpdateAccountData(accountId, account, email, verifiedEmail, security);
+    sAccountMgr.UpdateAccountData(accountId, packet.account, email, verifiedEmail, security);
 
     sWorld.AddSession(m_Session);
 
+#if SUPPORTED_CLIENT_BUILD > CLIENT_BUILD_1_6_1
     // Create and send the Addon packet
-    if (sAddOnHandler.BuildAddonPacket(&recvPacket, &addonPacket))
-        SendPacket(addonPacket);
+    if (packet.addonData)
+        SendPacket(sAddOnHandler.BuildAddonPacket(*packet.addonData));
+    else
+        sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "WorldSocket::HandleAuthSession: Missing or invalid addon data from account '%s'.", packet.account.c_str());
+#endif
 
     return HandlerResult::Okay;
 }
 
-WorldSocket::HandlerResult WorldSocket::_HandlePing(WorldPacket& recvPacket)
+WorldSocket::HandlerResult WorldSocket::_HandlePing(WorldPackets::Auth::Ping const& packet)
 {
-    uint32 ping;
-#if SUPPORTED_CLIENT_BUILD > CLIENT_BUILD_1_8_4
-    uint32 latency;
-#endif
-
-    // Get the ping packet content
-    recvPacket >> ping;
-#if SUPPORTED_CLIENT_BUILD > CLIENT_BUILD_1_8_4
-    recvPacket >> latency;
-#endif
-
     if (m_lastPingTime == std::chrono::system_clock::time_point::min())
         m_lastPingTime = std::chrono::system_clock::now();              // for 1st ping
     else
@@ -510,7 +500,7 @@ WorldSocket::HandlerResult WorldSocket::_HandlePing(WorldPacket& recvPacket)
         if (m_Session)
         {
 #if SUPPORTED_CLIENT_BUILD > CLIENT_BUILD_1_8_4
-            m_Session->SetLatency(latency);
+            m_Session->SetLatency(packet.latency);
 #endif
         }
         else
@@ -521,7 +511,7 @@ WorldSocket::HandlerResult WorldSocket::_HandlePing(WorldPacket& recvPacket)
     }
 
     auto response = std::make_unique<WorldPackets::Auth::Pong>();
-    response->ping = ping;
+    response->ping = packet.ping;
     SendPacket(std::move(response));
 
     return HandlerResult::Okay;

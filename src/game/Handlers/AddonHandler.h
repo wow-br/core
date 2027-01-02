@@ -23,9 +23,8 @@
 #define __ADDONHANDLER_H
 
 #include "Common.h"
+#include "Packets/AuthPackets.h"
 #include "Policies/Singleton.h"
-
-class WorldPacket;
 
 class AddonHandler
 {
@@ -33,8 +32,9 @@ class AddonHandler
         /* Construction */
         AddonHandler();
         ~AddonHandler();
-                                                            //built addon packet
-        bool BuildAddonPacket(WorldPacket* Source, WorldPacket* Target);
+#if SUPPORTED_CLIENT_BUILD > CLIENT_BUILD_1_6_1
+        std::unique_ptr<WorldPackets::Auth::AddonInfo> BuildAddonPacket(WorldPackets::Auth::AuthSession::AddonData const& addonData);
+#endif
 };
 #define sAddOnHandler MaNGOS::Singleton<AddonHandler>::Instance()
 #endif

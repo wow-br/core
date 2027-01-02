@@ -96,10 +96,10 @@ private:
     HandlerResult _HandleCompleteReceivedPacket(std::unique_ptr<WorldPacket> packet);
 
     /// Called by ProcessIncoming() on CMSG_AUTH_SESSION.
-    HandlerResult _HandleAuthSession(WorldPacket& recvPacket);
+    HandlerResult _HandleAuthSession(WorldPackets::Auth::AuthSession const& packet);
 
     /// Called by ProcessIncoming() on CMSG_PING.
-    HandlerResult _HandlePing(WorldPacket& recvPacket);
+    HandlerResult _HandlePing(WorldPackets::Auth::Ping const& packet);
 
     std::shared_ptr<IO::Timer::TimerHandle> m_sessionNoAuthTimeout; // nullptr after auth, or if feature is disabled
 
